@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWAN Insurance - Motor Claim Upload</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 50%, #1e3a5f 100%); }
+        .upload-zone { border: 2px dashed #06b6d4; transition: all 0.3s ease; }
+        .upload-zone:hover { border-color: #22d3ee; background: rgba(6, 182, 212, 0.1); }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen text-white">
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold mb-2">🚗 SWAN Motor Claim</h1>
+            <p class="text-cyan-300" id="sessionDisplay"></p>
+        </div>
+
+        <div class="flex justify-center mb-8">
+            <div class="flex items-center space-x-4">
+                <div id="step1" class="flex items-center">
+                    <div class="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center font-bold">1</div>
+                    <span class="ml-2 text-sm">Documents</span>
+                </div>
+                <div class="w-12 h-0.5 bg-gray-600" id="line1"></div>
+                <div id="step2" class="flex items-center opacity-50">
+                    <div class="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center font-bold">2</div>
+                    <span class="ml-2 text-sm">Photos</span>
+                </div>
+                <div class="w-12 h-0.5 bg-gray-600" id="line2"></div>
+                <div id="step3" class="flex items-center opacity-50">
+                    <div class="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center font-bold">3</div>
+                    <span class="ml-2 text-sm">Review</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 1: Documents -->
+        <div id="documentsSection" class="bg-slate-800/50 rounded-2xl p-6 mb-6 fade-in">
+            <h2 class="text-xl font-semibold mb-4">📄 Upload Your Documents</h2>
+            <p class="text-gray-400 mb-6">We'll automatically extract your details.</p>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-medium mb-2">Driver's License</label>
+                <div class="upload-zone rounded-xl p-6 text-center cursor-pointer" id="licenseZone">
+                    <input type="file" id="licenseInput" accept="image/*" capture="environment" class="hidden">
+                    <div id="licensePlaceholder">
+                        <div class="text-4xl mb-2">🪪</div>
+                        <p class="text-cyan-400">Tap to upload or take photo</p>
+                    </div>
+                    <div id="licensePreview" class="hidden">
+                        <img id="licenseImage" class="max-h-32 mx-auto rounded-lg mb-2">
+                        <p class="text-green-400 text-sm">✓ Uploaded</p>
+                    </div>
+                </div>
+                <div id="licenseExtracted" class="mt-2 p-3 bg-emerald-500/10 rounded-lg hidden">
+                    <p class="text-emerald-400 text-sm font-medium">Extracted:</p>
+                    <p id="licenseData" class="text-gray-300 text-sm"></p>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium mb-2">Vehicle Registration</label>
+                <div class="upload-zone rounded-xl p-6 text-center cursor-pointer" id="regZone">
+                    <input type="file" id="regInput" accept="image/*" capture="environment" class="hidden">
+                    <div id="regPlaceholder">
+                        <div class="text-4xl mb-2">📋</div>
+                        <p class="text-cyan-400">Tap to upload or take photo</p>
+                    </div>
+                    <div id="regPreview" class="hidden">
+                        <img id="regImage" class="max-h-32 mx-auto rounded-lg mb-2">
+                        <p class="text-green-400 text-sm">✓ Uploaded</p>
+                    </div>
+                </div>
+                <div id="regExtracted" class="mt-2 p-3 bg-emerald-500/10 rounded-lg hidden">
+                    <p class="text-emerald-400 text-sm font-medium">Extracted:</p>
+                    <p id="regData" class="text-gray-300 text-sm"></p>
+                </div>
+            </div>
+
+            <button id="toStep2" class="w-full bg-cyan-500 hover:bg-cyan-600 text-white font-semibold py-3 rounded-xl transition disabled:opacity-50" disabled>
+                Continue to Damage Photos →
+            </button>
+        </div>
+
+        <!-- Step 2: Damage Photos -->
+        <div id="photosSection" class="bg-slate-800/50 rounded-2xl p-6 mb-6 hidden">
+            <h2 class="text-xl font-semibold mb-4">📸 Damage Photos</h2>
+            <div class="upload-zone rounded-xl p-6 text-center cursor-pointer mb-4" id="damageZone">
+                <input type="file" id="damageInput" accept="image/*" capture="environment" multiple class="hidden">
+                <div class="text-4xl mb-2">📷</div>
+                <p class="text-cyan-400">Tap to add damage photos</p>
+            </div>
+            <div id="damagePreviewContainer" class="grid grid-cols-3 gap-2 mb-4"></div>
+            <p id="photoCount" class="text-gray-400 text-sm mb-4">0 photos added</p>
+            <div class="flex space-x-3">
+                <button id="backToStep1" class="flex-1 bg-gray-600 hover:bg-gray-700 py-3 rounded-xl">← Back</button>
+                <button id="toStep3" class="flex-1 bg-cyan-500 hover:bg-cyan-600 py-3 rounded-xl disabled:opacity-50" disabled>Review →</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Review -->
+        <div id="reviewSection" class="bg-slate-800/50 rounded-2xl p-6 mb-6 hidden">
+            <h2 class="text-xl font-semibold mb-4">✅ Review Your Information</h2>
+            <div class="space-y-4 mb-6">
+                <div class="bg-slate-700/50 p-4 rounded-xl">
+                    <label class="block text-cyan-400 text-sm mb-1">Full Name</label>
+                    <input type="text" id="reviewName" class="w-full bg-slate-600 rounded-lg px-4 py-2">
+                </div>
+                <div class="bg-slate-700/50 p-4 rounded-xl">
+                    <label class="block text-cyan-400 text-sm mb-1">Policy Number</label>
+                    <input type="text" id="reviewPolicy" class="w-full bg-slate-600 rounded-lg px-4 py-2">
+                </div>
+                <div class="bg-slate-700/50 p-4 rounded-xl">
+                    <label class="block text-cyan-400 text-sm mb-1">Vehicle Registration</label>
+                    <input type="text" id="reviewVehicle" class="w-full bg-slate-600 rounded-lg px-4 py-2">
+                </div>
+                <div class="bg-slate-700/50 p-4 rounded-xl">
+                    <label class="block text-cyan-400 text-sm mb-1">Phone Number</label>
+                    <input type="text" id="reviewPhone" class="w-full bg-slate-600 rounded-lg px-4 py-2" placeholder="+230 5XXX XXXX">
+                </div>
+                <div class="bg-slate-700/50 p-4 rounded-xl">
+                    <label class="block text-cyan-400 text-sm mb-1">Description</label>
+                    <textarea id="reviewDescription" class="w-full bg-slate-600 rounded-lg px-4 py-2" rows="3" placeholder="What happened?"></textarea>
+                </div>
+            </div>
+            <div class="flex space-x-3">
+                <button id="backToStep2" class="flex-1 bg-gray-600 hover:bg-gray-700 py-3 rounded-xl">← Back</button>
+                <button id="submitClaim" class="flex-1 bg-green-500 hover:bg-green-600 py-3 rounded-xl">Submit ✓</button>
+            </div>
+        </div>
+
+        <!-- Success -->
+        <div id="successSection" class="bg-slate-800/50 rounded-2xl p-8 text-center hidden">
+            <div class="text-6xl mb-4">✅</div>
+            <h2 class="text-2xl font-bold mb-2">Claim Submitted!</h2>
+            <p class="text-gray-400 mb-6">Return to the chat to continue.</p>
+            <div class="bg-slate-700/50 p-4 rounded-xl mb-6">
+                <p class="text-cyan-400 text-sm mb-1">Reference Number</p>
+                <p id="claimReference" class="text-2xl font-mono font-bold"></p>
+            </div>
+        </div>
+
+        <!-- Processing -->
+        <div id="processingOverlay" class="fixed inset-0 bg-black/70 flex items-center justify-center hidden z-50">
+            <div class="bg-slate-800 rounded-2xl p-8 text-center">
+                <div class="animate-spin w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+                <p id="processingText">Processing...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const OCR_API_KEY = 'K85947283488957';
+        const urlParams = new URLSearchParams(window.location.search);
+        let sessionId = urlParams.get('session') || 'CLM-' + Date.now().toString(36).toUpperCase();
+        document.getElementById('sessionDisplay').textContent = 'Session: ' + sessionId;
+
+        let claimData = { sessionId, customerName: '', policyNumber: '', vehicleRegistration: '', phoneNumber: '', description: '', licenseImage: null, regImage: null, damageImages: [], status: 'pending' };
+
+        function showProcessing(text) { document.getElementById('processingText').textContent = text; document.getElementById('processingOverlay').classList.remove('hidden'); }
+        function hideProcessing() { document.getElementById('processingOverlay').classList.add('hidden'); }
+
+        async function performOCR(base64) {
+            try {
+                const formData = new FormData();
+                formData.append('base64Image', base64);
+                formData.append('language', 'eng');
+                formData.append('OCREngine', '2');
+                const response = await fetch('https://api.ocr.space/parse/image', { method: 'POST', headers: { 'apikey': OCR_API_KEY }, body: formData });
+                const result = await response.json();
+                return result.ParsedResults?.[0]?.ParsedText || '';
+            } catch (e) { return ''; }
+        }
+
+        function extractLicenseData(text) {
+            let name = '', phone = '';
+            const nameMatch = text.match(/(?:NAME|NOM)[:\s]*([A-Za-z\s]+)/i) || text.match(/([A-Z][a-z]+ [A-Z][a-z]+)/);
+            if (nameMatch) name = nameMatch[1].trim();
+            const phoneMatch = text.match(/(?:\+230|230)?[\s-]?([0-9]{3,4}[\s-]?[0-9]{4})/);
+            if (phoneMatch) phone = phoneMatch[0];
+            return { name, phone };
+        }
+
+        function extractRegData(text) {
+            let vehicleReg = '', policyNumber = '';
+            const regMatch = text.match(/([A-Z]{1,3}[\s-]?[0-9]{1,4}[\s-]?[A-Z]{0,3})/i);
+            if (regMatch) vehicleReg = regMatch[1].replace(/\s/g, '').toUpperCase();
+            const policyMatch = text.match(/(SWAN[A-Z0-9\-]+)/i) || text.match(/(?:POLICY|NO)[:\s]*([A-Z0-9\/-]+)/i);
+            if (policyMatch) policyNumber = policyMatch[1].toUpperCase();
+            return { vehicleReg, policyNumber };
+        }
+
+        function fileToBase64(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); }); }
+
+        async function saveClaimData() {
+            localStorage.setItem('claim_' + sessionId, JSON.stringify(claimData));
+            try { await fetch('/api/claim/' + sessionId, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(claimData) }); } catch (e) {}
+        }
+
+        function checkStep1() { document.getElementById('toStep2').disabled = !(claimData.licenseImage && claimData.regImage); }
+
+        // License upload
+        document.getElementById('licenseZone').addEventListener('click', () => document.getElementById('licenseInput').click());
+        document.getElementById('licenseInput').addEventListener('change', async (e) => {
+            if (!e.target.files[0]) return;
+            const base64 = await fileToBase64(e.target.files[0]);
+            claimData.licenseImage = base64;
+            document.getElementById('licensePlaceholder').classList.add('hidden');
+            document.getElementById('licensePreview').classList.remove('hidden');
+            document.getElementById('licenseImage').src = base64;
+            showProcessing('Extracting data...');
+            const text = await performOCR(base64);
+            hideProcessing();
+            const data = extractLicenseData(text);
+            if (data.name) claimData.customerName = data.name;
+            if (data.phone) claimData.phoneNumber = data.phone;
+            if (data.name || data.phone) {
+                document.getElementById('licenseExtracted').classList.remove('hidden');
+                document.getElementById('licenseData').textContent = 'Name: ' + (data.name || 'Not found') + ' | Phone: ' + (data.phone || 'Not found');
+            }
+            checkStep1(); saveClaimData();
+        });
+
+        // Reg upload
+        document.getElementById('regZone').addEventListener('click', () => document.getElementById('regInput').click());
+        document.getElementById('regInput').addEventListener('change', async (e) => {
+            if (!e.target.files[0]) return;
+            const base64 = await fileToBase64(e.target.files[0]);
+            claimData.regImage = base64;
+            document.getElementById('regPlaceholder').classList.add('hidden');
+            document.getElementById('regPreview').classList.remove('hidden');
+            document.getElementById('regImage').src = base64;
+            showProcessing('Extracting data...');
+            const text = await performOCR(base64);
+            hideProcessing();
+            const data = extractRegData(text);
+            if (data.vehicleReg) claimData.vehicleRegistration = data.vehicleReg;
+            if (data.policyNumber) claimData.policyNumber = data.policyNumber;
+            if (data.vehicleReg || data.policyNumber) {
+                document.getElementById('regExtracted').classList.remove('hidden');
+                document.getElementById('regData').textContent = 'Vehicle: ' + (data.vehicleReg || 'Not found') + ' | Policy: ' + (data.policyNumber || 'Not found');
+            }
+            checkStep1(); saveClaimData();
+        });
+
+        // Damage photos
+        document.getElementById('damageZone').addEventListener('click', () => document.getElementById('damageInput').click());
+        document.getElementById('damageInput').addEventListener('change', async (e) => {
+            for (const file of e.target.files) {
+                const base64 = await fileToBase64(file);
+                claimData.damageImages.push(base64);
+                const div = document.createElement('div');
+                div.className = 'relative';
+                div.innerHTML = '<img src="' + base64 + '" class="w-full h-20 object-cover rounded-lg">';
+                document.getElementById('damagePreviewContainer').appendChild(div);
+            }
+            document.getElementById('photoCount').textContent = claimData.damageImages.length + ' photos added';
+            document.getElementById('toStep3').disabled = claimData.damageImages.length === 0;
+            saveClaimData();
+        });
+
+        // Navigation
+        document.getElementById('toStep2').addEventListener('click', () => {
+            document.getElementById('documentsSection').classList.add('hidden');
+            document.getElementById('photosSection').classList.remove('hidden');
+            document.getElementById('step2').classList.remove('opacity-50');
+            document.getElementById('step2').querySelector('div').classList.remove('bg-gray-600');
+            document.getElementById('step2').querySelector('div').classList.add('bg-cyan-500');
+            document.getElementById('line1').classList.remove('bg-gray-600');
+            document.getElementById('line1').classList.add('bg-cyan-500');
+        });
+
+        document.getElementById('backToStep1').addEventListener('click', () => {
+            document.getElementById('photosSection').classList.add('hidden');
+            document.getElementById('documentsSection').classList.remove('hidden');
+        });
+
+        document.getElementById('toStep3').addEventListener('click', () => {
+            document.getElementById('reviewName').value = claimData.customerName;
+            document.getElementById('reviewPolicy').value = claimData.policyNumber;
+            document.getElementById('reviewVehicle').value = claimData.vehicleRegistration;
+            document.getElementById('reviewPhone').value = claimData.phoneNumber;
+            document.getElementById('photosSection').classList.add('hidden');
+            document.getElementById('reviewSection').classList.remove('hidden');
+            document.getElementById('step3').classList.remove('opacity-50');
+            document.getElementById('step3').querySelector('div').classList.remove('bg-gray-600');
+            document.getElementById('step3').querySelector('div').classList.add('bg-cyan-500');
+            document.getElementById('line2').classList.remove('bg-gray-600');
+            document.getElementById('line2').classList.add('bg-cyan-500');
+        });
+
+        document.getElementById('backToStep2').addEventListener('click', () => {
+            document.getElementById('reviewSection').classList.add('hidden');
+            document.getElementById('photosSection').classList.remove('hidden');
+        });
+
+        document.getElementById('submitClaim').addEventListener('click', async () => {
+            claimData.customerName = document.getElementById('reviewName').value;
+            claimData.policyNumber = document.getElementById('reviewPolicy').value;
+            claimData.vehicleRegistration = document.getElementById('reviewVehicle').value;
+            claimData.phoneNumber = document.getElementById('reviewPhone').value;
+            claimData.description = document.getElementById('reviewDescription').value;
+            claimData.status = 'submitted';
+            claimData.submittedAt = new Date().toISOString();
+            showProcessing('Submitting...');
+            await saveClaimData();
+            hideProcessing();
+            const ref = 'MC-2025-' + Math.floor(10000 + Math.random() * 90000);
+            claimData.claimReference = ref;
+            await saveClaimData();
+            document.getElementById('claimReference').textContent = ref;
+            document.getElementById('reviewSection').classList.add('hidden');
+            document.getElementById('successSection').classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
